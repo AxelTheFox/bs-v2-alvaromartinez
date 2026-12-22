@@ -3,10 +3,13 @@ import { ref, computed } from 'vue';
 import libros from './data/libros.json';
 import Buscador from './components/Buscador.vue';
 import ListaLibros from './components/ListaLibros.vue';
+import Carrito from './components/Carrito.vue';
 
 const busqueda = ref('')
 const genero = ref('Todos')
 const orden = ref('ninguno')
+
+const carrito = ref([])
 
 const generos = computed(() => { return [...new Set(libros.map(libro => libro.genero))].sort() })
 
@@ -23,19 +26,55 @@ const librosFiltrados = computed(() => {
   return resultado
 })
 
-function agregarAlCarrito(libro) { console.log("Libro seleccionado:", libro.titulo) }
+const cantidadTotal = computed(() => { return carrito.value.reduce((total, item) => total + item.cantidad, 0) })
+const totalCarrito = computed(() => { return carrito.value.reduce((total, item) => total + item.precio * item.cantidad, 0) })
+
+function agregarAlCarrito(libro) {
+  const libroExistente = carrito.value.find(item => item.id === libro.id)
+  if (libroExistente) libroExistente.cantidad++
+  else carrito.value.push({ ...libro, cantidad: 1 })
+}
+
+function incrementarCantidad(id) {
+  const item = carrito.value.find(libro => libro.id === id)
+  if (item) item.cantidad++
+}
+
+function disminuirCantidad(id) {
+  const item = carrito.value.find(libro => libro.id === id)
+  if (item && item.cantidad > 1) item.cantidad--
+  else eliminarDelCarrito(id)
+}
+
+function eliminarDelCarrito(id) {
+  carrito.value = carrito.value.filter(item => item.id !== id)
+}
 </script>
 
 <template>
-  <div class="container py-5">
-    <h1 class="fw-bold mb-2">Nuestra biblioteca</h1>
-    <p class="text-secondary mb-4">Descubre tu próxima lectura favorita.</p>
-    <Buscador v-model:busqueda="busqueda" v-model:genero="genero" v-model:orden="orden" :generos="generos" />
-    <p class="text-secondary mb-3">{{ librosFiltrados.length }} libros encontrados</p>
-    <ListaLibros v-if="librosFiltrados.length > 0" :libros="librosFiltrados" @agregar="agregarAlCarrito" />
-    <div v-else class="text-center py-5">
-      <h3>No hay resultados</h3>
-      <p class="text-secondary">Prueba con otra búsqueda o selecciona otro género.</p>
-    </div>
+  <div>
+    <!-- Cabecera de la tienda -->
+    <nav class="navbar navbar-dark bg-dark py-3">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="#">Librería</a>
+        <button class="btn btn-outline-light position-relative" type="button" data-bs-toggle="offcanvas" data-bs-target="#carritoOffcanvas">Mi carrito
+          <span v-if="cantidadTotal > 0" class="badge bg-danger ms-2">{{ cantidadTotal }}</span>
+        </button>
+      </div>
+    </nav>
+    <!-- Catálogo -->
+    <main class="container py-5">
+      <h1 class="fw-bold mb-2">Nuestra biblioteca</h1>
+      <p class="text-secondary mb-4">Descubre tu próxima lectura favorita.</p>
+      <Buscador v-model:busqueda="busqueda" v-model:genero="genero" v-model:orden="orden" :generos="generos" />
+      <p class="text-secondary mb-3">{{ librosFiltrados.length }} libros encontrados</p>
+      <ListaLibros v-if="librosFiltrados.length > 0" :libros="librosFiltrados" @agregar="agregarAlCarrito" />
+      <div v-else class="text-center py-5">
+        <h3>No hay resultados</h3>
+        <p class="text-secondary">Prueba con otra búsqueda o selecciona otro género.</p>
+      </div>
+    </main>
+    <!-- Carrito lateral -->
+    <Carrito :carrito="carrito" :total="totalCarrito" @incrementar="incrementarCantidad" @disminuir="disminuirCantidad" @eliminar="eliminarDelCarrito" />
   </div>
 </template>
