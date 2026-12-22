@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, watch } from 'vue';
 import libros from './data/libros.json';
 import Buscador from './components/Buscador.vue';
 import ListaLibros from './components/ListaLibros.vue';
@@ -9,7 +9,18 @@ const busqueda = ref('')
 const genero = ref('Todos')
 const orden = ref('ninguno')
 
-const carrito = ref([])
+function cargarCarrito() {
+  try {
+    const guardado = localStorage.getItem('carrito')
+    return guardado ? JSON.parse(guardado) : []
+  } catch (error) {
+    console.error('No se pudo recuperar el carrito:', error)
+    return []
+  }
+}
+
+const carrito = ref(cargarCarrito())
+watch(carrito, (nuevoCarrito) => { localStorage.setItem('carrito', JSON.stringify(nuevoCarrito)) }, { deep: true })
 
 const generos = computed(() => { return [...new Set(libros.map(libro => libro.genero))].sort() })
 
