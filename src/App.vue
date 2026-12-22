@@ -20,6 +20,8 @@ function cargarCarrito() {
 }
 
 const carrito = ref(cargarCarrito())
+const paginaActual = ref(1)
+const librosPorPagina = 8
 watch(carrito, (nuevoCarrito) => { localStorage.setItem('carrito', JSON.stringify(nuevoCarrito)) }, { deep: true })
 
 const generos = computed(() => { return [...new Set(libros.map(libro => libro.genero))].sort() })
@@ -36,6 +38,18 @@ const librosFiltrados = computed(() => {
   if (orden.value === "mayor") { resultado.sort((a, b) => b.precio - a.precio )}
   return resultado
 })
+
+const totalPaginas = computed(() => { return Math.ceil(librosFiltrados.value.length / librosPorPagina) })
+const librosPaginados = computed(() => {
+  const inicio = (paginaActual.value - 1) * librosPorPagina
+  const final = inicio + librosPorPagina
+  return librosFiltrados.value.slice(inicio, final)
+})
+
+const paginas = computed(() => { return Array.from({ length: totalPaginas.value }, (_, indice) => indice + 1) })
+function cambiarPagina(pagina) { paginaActual.value = pagina }
+
+watch([busqueda, genero, orden], () => { paginaActual.value = 1 })
 
 const cantidadTotal = computed(() => { return carrito.value.reduce((total, item) => total + item.cantidad, 0) })
 const totalCarrito = computed(() => { return carrito.value.reduce((total, item) => total + item.precio * item.cantidad, 0) })
@@ -79,7 +93,20 @@ function eliminarDelCarrito(id) {
       <p class="text-secondary mb-4">Descubre tu próxima lectura favorita.</p>
       <Buscador v-model:busqueda="busqueda" v-model:genero="genero" v-model:orden="orden" :generos="generos" />
       <p class="text-secondary mb-3">{{ librosFiltrados.length }} libros encontrados</p>
-      <ListaLibros v-if="librosFiltrados.length > 0" :libros="librosFiltrados" @agregar="agregarAlCarrito" />
+      <ListaLibros v-if="librosFiltrados.length > 0" :libros="librosPaginados" @agregar="agregarAlCarrito" />
+        <nav v-if="totalPaginas > 1" class="mt-5" aria-label="Paginación del catálogo">
+          <ul class="pagination justify-content-center">
+            <li class="page-item" :class="{ disabled: paginaActual === 1 }">
+              <button class="page-link" :disabled="paginaActual === 1" @click="cambiarPagina(paginaActual - 1)">Anterior</button>
+            </li>
+            <li v-for="pagina in paginas" :key="pagina" class="page-item" :class="{ active: paginaActual === pagina }">
+              <button class="page-link" @click="cambiarPagina(pagina)">{{ pagina }}</button>
+            </li>
+            <li class="page-item" :class="{ disabled: paginaActual === totalPaginas }">
+              <button class="page-link" :disabled="paginaActual === totalPaginas" @click="cambiarPagina(paginaActual + 1)">Siguiente</button>
+            </li>
+          </ul>
+        </nav>
       <div v-else class="text-center py-5">
         <h3>No hay resultados</h3>
         <p class="text-secondary">Prueba con otra búsqueda o selecciona otro género.</p>
