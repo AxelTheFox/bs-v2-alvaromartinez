@@ -1,11 +1,5 @@
 <script setup>
-defineProps({
-    libro: {
-        type: Object,
-        required: true
-    }
-})
-
+defineProps({ libro: { type: Object, required: true }})
 const emit = defineEmits(['agregar'])
 </script>
 

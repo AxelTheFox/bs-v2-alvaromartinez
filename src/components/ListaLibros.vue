@@ -1,12 +1,6 @@
 <script setup>
 import TarjetaLibro from './TarjetaLibro.vue'
-
-defineProps({
-    libros: {
-        type: Array,
-        required: true
-    }
-})
+defineProps({ libros: { type: Array, required: true } })
 
 const emit = defineEmits(['agregar'])
 </script>
