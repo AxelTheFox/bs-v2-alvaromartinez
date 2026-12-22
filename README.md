@@ -1,5 +1,44 @@
-# Vue 3 + Vite
+# Librería - Catálogo de libros
+Aplicación web de catálogo de libros desarrollada con **Vue 3, Vite y Bootstrap 5**.
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+## Características
+- Catálogo de 12 libros cargados desde un archivo JSON.
+- Búsqueda por título y autor.
+- Filtro por género y ordenación por precio.
+- Carrito lateral con Bootstrap Offcanvas.
+- Añadir, eliminar y modificar cantidades de libros.
+- Cálculo automático del total.
+- Guardado del carrito mediante `localStorage`.
+- Paginación del catálogo.
+- Diseño responsive para móviles, tablets y ordenadores.
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## Tecnologías
+- Vue 3
+- Vite
+- Bootstrap 5
+- JavaScript
+- CSS3
+
+## Instalación y ejecución
+Clonar el repositorio:
+```bash
+git clone https://github.com/AxelTheFox/bs-v2-alvaromartinez.git
+cd bs-v2-alvaromartinez
+```
+
+Instalar dependencias:
+```bash
+npm install
+```
+
+Iniciar el proyecto:
+```bash
+npm run dev
+```
+
+## Estructura de componentes
+- **App.vue:** gestiona el catálogo, los filtros y el carrito.
+- **Buscador.vue:** búsqueda y filtros de libros.
+- **ListaLibros.vue:** muestra el listado de libros.
+- **TarjetaLibro.vue:** muestra la información de cada libro.
+- **Carrito.vue:** gestiona el carrito lateral.
